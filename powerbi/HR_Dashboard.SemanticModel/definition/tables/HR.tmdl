@@ -1,0 +1,369 @@
+table HR
+	lineageTag: bbb0f55d-45af-420c-882f-4707feb486a3
+
+	measure 'Total Employees' = COUNTROWS(HR)
+		formatString: #,0
+		lineageTag: a9196887-2554-4e7d-8838-2297d8f21f05
+
+	measure Leavers = CALCULATE(COUNTROWS(HR), HR[Attrition] = "Yes")
+		formatString: #,0
+		lineageTag: ae3e322a-cb19-433e-a9c9-c6a6cc2a9593
+
+	measure 'Active Employees' = [Total Employees] - [Leavers]
+		formatString: #,0
+		lineageTag: c29b636a-e239-4e60-b2f2-3e2938cb1615
+
+	measure 'Attrition Rate' = DIVIDE([Leavers], [Total Employees])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: eb842d8b-caf4-4588-9938-32eae3a26a40
+
+	measure 'Avg Monthly Income' = AVERAGE(HR[MonthlyIncome])
+		formatString: \$#,0
+		lineageTag: 7d8ce74d-c41d-4741-95d2-2ba1219d6e1f
+
+	measure 'Avg Age' = AVERAGE(HR[Age])
+		formatString: 0.0
+		lineageTag: a569aad1-fe9a-495a-874f-4ecc952b4446
+
+	measure 'Avg Years at Company' = AVERAGE(HR[YearsAtCompany])
+		formatString: 0.0
+		lineageTag: 87cafbc2-33ac-46b9-bc1b-81a1b9c126ec
+
+	measure 'Avg Job Satisfaction' = AVERAGE(HR[JobSatisfaction])
+		formatString: 0.00
+		lineageTag: f9fb4c8e-2c84-4456-9cf6-6db6b2fadaf5
+
+	measure 'Avg Work Life Balance' = AVERAGE(HR[WorkLifeBalance])
+		formatString: 0.00
+		lineageTag: e26d413b-8e50-478b-904d-ba9933cb1778
+
+	measure 'Attrition Rate OT' = CALCULATE([Attrition Rate], HR[OverTime] = "Yes")
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2909c8f4-c1b8-4180-aa2d-d33b108734e5
+
+	measure 'Attrition Rate No OT' = CALCULATE([Attrition Rate], HR[OverTime] = "No")
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 623a7429-5921-4b0b-a374-d8e379279a4b
+
+	measure 'OT Attrition Multiplier' = DIVIDE([Attrition Rate OT], [Attrition Rate No OT])
+		formatString: 0.0"x"
+		lineageTag: 1e6d89b2-7015-4cc6-a384-9a7d017b1b3d
+
+	measure 'Company Attrition Rate' = CALCULATE([Attrition Rate], REMOVEFILTERS(HR))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: a9cac7bc-7ac5-4312-9996-d44c5bd9f96a
+
+	measure 'Attrition vs Company' = [Attrition Rate] - [Company Attrition Rate]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f6486d79-4f8b-4a5c-b304-e9ceea923a4c
+
+	measure 'Avg Income Stayers' = CALCULATE([Avg Monthly Income], HR[Attrition] = "No")
+		formatString: \$#,0
+		lineageTag: ddc1d5b0-2020-49d7-826e-d7e3a3ee1cd9
+
+	measure 'Avg Income Leavers' = CALCULATE([Avg Monthly Income], HR[Attrition] = "Yes")
+		formatString: \$#,0
+		lineageTag: 68e7b713-6919-42b1-a1e1-2f24254d2c15
+
+	measure 'Income Gap %' = DIVIDE([Avg Income Stayers] - [Avg Income Leavers], [Avg Income Stayers])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2fc37c31-6c73-4199-93a0-06cebb6cb674
+
+	measure '% of Total Leavers' = DIVIDE([Leavers], CALCULATE([Leavers], REMOVEFILTERS(HR)))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e6059ba2-8f7f-4412-9470-8d4751972237
+
+	measure 'At Risk Active Employees' = CALCULATE(COUNTROWS(HR), HR[High Risk Flag] = "High Risk", HR[Attrition] = "No")
+		formatString: #,0
+		lineageTag: 4ce7c21f-1079-4de7-b551-869b67f718a6
+
+	measure 'Role Attrition Rank' = RANKX(ALL(HR[JobRole]), [Attrition Rate], , DESC, DENSE)
+		formatString: 0
+		lineageTag: 1d66415d-0df5-45e1-905f-86897b5987d4
+
+	measure 'Attrition Color' = IF([Attrition Rate] > [Company Attrition Rate], "#E07A5F", "#81B29A")
+		lineageTag: 54c149ae-bfc3-41e6-a592-a29fb9609440
+
+	column EmpID
+		dataType: string
+		lineageTag: 2200d0e1-110b-4e51-aa42-b67404ce89a6
+		summarizeBy: none
+		sourceColumn: EmpID
+
+	column Age
+		dataType: int64
+		lineageTag: 35ba9197-ef0c-4cff-a645-8ec79bb424b1
+		summarizeBy: sum
+		sourceColumn: Age
+
+	column AgeGroup
+		dataType: string
+		lineageTag: ac8cddea-71fc-4068-9718-290b6c8a8f29
+		summarizeBy: none
+		sourceColumn: AgeGroup
+
+	column Attrition
+		dataType: string
+		lineageTag: d90e5531-ea3a-4906-9a0d-e9473e789161
+		summarizeBy: none
+		sourceColumn: Attrition
+
+	column BusinessTravel
+		dataType: string
+		lineageTag: 00e6ab0f-3f4e-4bf8-8d64-f64f8fe6eb37
+		summarizeBy: none
+		sourceColumn: BusinessTravel
+
+	column DailyRate
+		dataType: int64
+		lineageTag: bcfa62a0-b260-4a38-82cb-ab01bf57cc7b
+		summarizeBy: sum
+		sourceColumn: DailyRate
+
+	column Department
+		dataType: string
+		lineageTag: 27ad9001-2393-4045-8211-ba58a383a86c
+		summarizeBy: none
+		sourceColumn: Department
+
+	column DistanceFromHome
+		dataType: int64
+		lineageTag: efb8c073-88c8-410c-961f-576b6e211d1e
+		summarizeBy: sum
+		sourceColumn: DistanceFromHome
+
+	column Education
+		dataType: int64
+		lineageTag: b0373579-b59e-48f9-9d13-6b2dcaa7cb28
+		summarizeBy: none
+		sourceColumn: Education
+
+	column EducationField
+		dataType: string
+		lineageTag: 16c7e13f-47a1-486d-9405-5903bd611554
+		summarizeBy: none
+		sourceColumn: EducationField
+
+	column EmployeeNumber
+		dataType: int64
+		lineageTag: 5ca02b65-2a19-435b-a8d9-9cada757a190
+		summarizeBy: none
+		sourceColumn: EmployeeNumber
+
+	column EnvironmentSatisfaction
+		dataType: int64
+		lineageTag: 395e94c7-e671-473c-8699-463e1b5a194e
+		summarizeBy: none
+		sourceColumn: EnvironmentSatisfaction
+
+	column Gender
+		dataType: string
+		lineageTag: c18e0471-5fb2-44d0-8168-3f82717112d9
+		summarizeBy: none
+		sourceColumn: Gender
+
+	column HourlyRate
+		dataType: int64
+		lineageTag: 3b2a2d8e-ed32-4bce-824c-a0eb20bb5e13
+		summarizeBy: sum
+		sourceColumn: HourlyRate
+
+	column JobInvolvement
+		dataType: int64
+		lineageTag: f14f6994-72e5-425d-b2b6-d22706cdc7e9
+		summarizeBy: none
+		sourceColumn: JobInvolvement
+
+	column JobLevel
+		dataType: int64
+		lineageTag: f7240a8e-8833-4ba1-926b-cf0e6fe95e5d
+		summarizeBy: none
+		sourceColumn: JobLevel
+
+	column JobRole
+		dataType: string
+		lineageTag: 0c68a395-e557-4206-883c-1c7240aa542b
+		summarizeBy: none
+		sourceColumn: JobRole
+
+	column JobSatisfaction
+		dataType: int64
+		lineageTag: 155a7051-eabf-4a92-b263-3ac2a75cf179
+		summarizeBy: none
+		sourceColumn: JobSatisfaction
+
+	column MaritalStatus
+		dataType: string
+		lineageTag: d13bb484-254b-46aa-b15d-4a330a53ddbc
+		summarizeBy: none
+		sourceColumn: MaritalStatus
+
+	column MonthlyIncome
+		dataType: int64
+		lineageTag: 018a8c32-bbb4-4643-9055-b0921837a862
+		summarizeBy: sum
+		sourceColumn: MonthlyIncome
+
+	column SalarySlab
+		dataType: string
+		lineageTag: b939593b-8740-4976-96c9-fe8b48084f83
+		summarizeBy: none
+		sourceColumn: SalarySlab
+		sortByColumn: 'Salary Sort'
+
+	column MonthlyRate
+		dataType: int64
+		lineageTag: c74d4f2a-48d3-4f38-ae33-cda2b093393d
+		summarizeBy: sum
+		sourceColumn: MonthlyRate
+
+	column NumCompaniesWorked
+		dataType: int64
+		lineageTag: 7a243184-59cf-4b6e-947a-1a9f27de19b3
+		summarizeBy: sum
+		sourceColumn: NumCompaniesWorked
+
+	column OverTime
+		dataType: string
+		lineageTag: 4922cee0-a2fe-421b-8d2a-e0241b9298e3
+		summarizeBy: none
+		sourceColumn: OverTime
+
+	column PercentSalaryHike
+		dataType: int64
+		lineageTag: d15fc097-0ff0-441f-bf56-04f1f89fd02b
+		summarizeBy: sum
+		sourceColumn: PercentSalaryHike
+
+	column PerformanceRating
+		dataType: int64
+		lineageTag: f3d6d651-d501-4c8a-814d-d70fa40fd8cd
+		summarizeBy: none
+		sourceColumn: PerformanceRating
+
+	column RelationshipSatisfaction
+		dataType: int64
+		lineageTag: f511434b-a479-4539-b8d0-419e9fc12984
+		summarizeBy: none
+		sourceColumn: RelationshipSatisfaction
+
+	column StockOptionLevel
+		dataType: int64
+		lineageTag: ec00389b-7c24-4a22-a9ad-26744ccceca2
+		summarizeBy: none
+		sourceColumn: StockOptionLevel
+
+	column TotalWorkingYears
+		dataType: int64
+		lineageTag: 3f5009c1-a32d-4cdf-b4c9-25a3c7db1351
+		summarizeBy: sum
+		sourceColumn: TotalWorkingYears
+
+	column TrainingTimesLastYear
+		dataType: int64
+		lineageTag: f15b8d80-0cc9-44cf-b354-5fe90986d64f
+		summarizeBy: sum
+		sourceColumn: TrainingTimesLastYear
+
+	column WorkLifeBalance
+		dataType: int64
+		lineageTag: e07ca83c-61d5-4bd9-8b98-939e1b7a1bfe
+		summarizeBy: none
+		sourceColumn: WorkLifeBalance
+
+	column YearsAtCompany
+		dataType: int64
+		lineageTag: 645af298-0d1d-4c3f-b279-f752d78b6077
+		summarizeBy: sum
+		sourceColumn: YearsAtCompany
+
+	column YearsInCurrentRole
+		dataType: int64
+		lineageTag: 0f7240a7-98d4-4a4b-b268-6fd8da93930b
+		summarizeBy: sum
+		sourceColumn: YearsInCurrentRole
+
+	column YearsSinceLastPromotion
+		dataType: int64
+		lineageTag: 3e639b09-59f9-47af-949a-201aae127a5b
+		summarizeBy: sum
+		sourceColumn: YearsSinceLastPromotion
+
+	column YearsWithCurrManager
+		dataType: int64
+		lineageTag: 55200f34-98f4-4e0d-bec4-23a77f9f828b
+		summarizeBy: sum
+		sourceColumn: YearsWithCurrManager
+
+	column AttritionFlag
+		dataType: int64
+		lineageTag: 4d80eaea-88db-404d-a296-1ad8adae136a
+		summarizeBy: sum
+		sourceColumn: AttritionFlag
+
+	column EducationLevel
+		dataType: string
+		lineageTag: 174280eb-1838-47e9-95a6-9bb1d0f1eb45
+		summarizeBy: none
+		sourceColumn: EducationLevel
+		sortByColumn: Education
+
+	column JobSatisfactionLevel
+		dataType: string
+		lineageTag: 7882ff15-9989-4533-ba92-0bf25fc60fc6
+		summarizeBy: none
+		sourceColumn: JobSatisfactionLevel
+		sortByColumn: JobSatisfaction
+
+	column WorkLifeBalanceLevel
+		dataType: string
+		lineageTag: fbb85f08-3cf1-4357-b64a-686e51379279
+		summarizeBy: none
+		sourceColumn: WorkLifeBalanceLevel
+		sortByColumn: WorkLifeBalance
+
+	column TenureGroup
+		dataType: string
+		lineageTag: 65e40364-9e14-4d3d-bf9f-dbc6ade414cf
+		summarizeBy: none
+		sourceColumn: TenureGroup
+		sortByColumn: 'Tenure Sort'
+
+	column 'Tenure Sort'
+		dataType: int64
+		isHidden
+		lineageTag: a7542b8c-12a3-49ed-bd13-8c0aff5d0270
+		summarizeBy: none
+		sourceColumn: Tenure Sort
+
+	column 'Salary Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 45e92f6a-3e46-4411-8f69-2d24a38d90e8
+		summarizeBy: none
+		sourceColumn: Salary Sort
+
+	column 'Income Band' = SWITCH(TRUE(), HR[MonthlyIncome] < 3000, "1. < 3k", HR[MonthlyIncome] < 6000, "2. 3k-6k", HR[MonthlyIncome] < 10000, "3. 6k-10k", "4. 10k+")
+		lineageTag: 48b9d0e2-ab81-4b67-8db9-a48184f872f6
+		summarizeBy: none
+
+	column 'Distance Band' = IF(HR[DistanceFromHome] > 10, "Far (>10 km)", "Near (<=10 km)")
+		lineageTag: 3f7825b9-1f54-4969-bc3c-6f3286a0cc83
+		summarizeBy: none
+
+	column 'High Risk Flag' = IF(HR[OverTime] = "Yes" && HR[JobSatisfaction] <= 2 && HR[MonthlyIncome] < 5000, "High Risk", "Normal")
+		lineageTag: cd94e628-655e-4581-a8e1-870e5278efd1
+		summarizeBy: none
+
+	partition HR = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("E:\data project\data\HR_Analytics_clean.csv"), [Delimiter=",", Columns=40, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"EmpID", type text}, {"Age", Int64.Type}, {"AgeGroup", type text}, {"Attrition", type text}, {"BusinessTravel", type text}, {"DailyRate", Int64.Type}, {"Department", type text}, {"DistanceFromHome", Int64.Type}, {"Education", Int64.Type}, {"EducationField", type text}, {"EmployeeNumber", Int64.Type}, {"EnvironmentSatisfaction", Int64.Type}, {"Gender", type text}, {"HourlyRate", Int64.Type}, {"JobInvolvement", Int64.Type}, {"JobLevel", Int64.Type}, {"JobRole", type text}, {"JobSatisfaction", Int64.Type}, {"MaritalStatus", type text}, {"MonthlyIncome", Int64.Type}, {"SalarySlab", type text}, {"MonthlyRate", Int64.Type}, {"NumCompaniesWorked", Int64.Type}, {"OverTime", type text}, {"PercentSalaryHike", Int64.Type}, {"PerformanceRating", Int64.Type}, {"RelationshipSatisfaction", Int64.Type}, {"StockOptionLevel", Int64.Type}, {"TotalWorkingYears", Int64.Type}, {"TrainingTimesLastYear", Int64.Type}, {"WorkLifeBalance", Int64.Type}, {"YearsAtCompany", Int64.Type}, {"YearsInCurrentRole", Int64.Type}, {"YearsSinceLastPromotion", Int64.Type}, {"YearsWithCurrManager", Int64.Type}, {"AttritionFlag", Int64.Type}, {"EducationLevel", type text}, {"JobSatisfactionLevel", type text}, {"WorkLifeBalanceLevel", type text}, {"TenureGroup", type text}}),
+				    S0 = Table.AddColumn(Typed, "Tenure Sort", each List.PositionOf({"0-2", "3-5", "6-10", "10+"}, [TenureGroup]) + 1, Int64.Type),
+				    S1 = Table.AddColumn(S0, "Salary Sort", each List.PositionOf({"Upto 5k", "5k-10k", "10k-15k", "15k+"}, [SalarySlab]) + 1, Int64.Type)
+				in
+				    S1
+
